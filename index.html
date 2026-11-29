@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46"><meta name="description" content="RainFusion Zambia combines ECMWF and NOAA GFS forecasts for agriculture and everyday weather.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>RainFusion Zambia</title>
+<style>
+:root{color-scheme:dark;--bg:#081827;--panel:#102b46;--panel2:#163752;--line:#29465e;--text:#eff7ff;--muted:#a9bfd0;--accent:#55c5d5;--green:#66d6a3;--orange:#ffc46b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b2236,#071522 65%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0 14px}.brand{display:flex;gap:11px;align-items:center}.logo{font-size:29px;background:#173c54;padding:9px;border-radius:15px}.brand strong{font-size:19px;letter-spacing:.5px}.sub,.muted{color:var(--muted);font-size:12px}.tag{border:1px solid #376078;color:#9de5e9;padding:6px 10px;border-radius:30px;font-size:11px}
+.card{background:linear-gradient(145deg,#122f4a,#0e263c);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0002}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}select,button{font:inherit;color:var(--text)}select{width:100%;padding:13px;border:1px solid #35546b;border-radius:11px;background:#0b2033}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn{border:1px solid #3a627b;background:#173d58;border-radius:11px;padding:10px 13px;font-size:13px}.btn:disabled{opacity:.55}.tabs{display:flex;background:#0b2033;border-radius:12px;padding:4px;margin:14px 0}.tab{flex:1;border:0;background:transparent;padding:11px 4px;color:var(--muted);border-radius:9px;font-size:13px}.tab.active{background:#1a405b;color:white;font-weight:700}
+.hero{background:linear-gradient(120deg,#164b63,#12334e);border-color:#32718a}.big{font-size:43px;font-weight:750;letter-spacing:-2px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0b2033;border-radius:12px;padding:12px}.metric b{font-size:21px;display:block;margin-top:5px}.section{font-weight:700;font-size:15px;margin-bottom:12px}.bar{height:9px;background:#29465e;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--accent);border-radius:20px}.day{display:grid;grid-template-columns:65px 1fr 45px;align-items:center;gap:9px;margin:13px 0;font-size:12px}.hidden{display:none!important}.status{font-size:12px;color:var(--green)}.note{font-size:13px;line-height:1.5;color:var(--muted)}.warning{border-left:3px solid var(--orange);padding-left:11px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 0}.error{color:#ffd19b;font-size:13px;line-height:1.45}.pill{font-size:11px;color:#a9e9d0;background:#173d3b;padding:5px 8px;border-radius:20px}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🌧️</div><div><strong>RAINFUSION</strong><div class="sub">Zambia Weather Intelligence</div></div></div><span class="tag">ECMWF + GFS</span></header>
+<div class="card">
+ <div class="row"><label for="place">FORECAST LOCATION</label><span class="muted">🇿🇲 Zambia</span></div>
+ <select id="place"></select>
+ <div class="row" style="margin-top:12px"><span id="updated" class="muted">Ready to retrieve forecasts</span><button id="refresh" class="btn">↻ Refresh</button></div>
+</div>
+<nav class="tabs"><button class="tab active" data-page="weather">Weather</button><button class="tab" data-page="models">Models</button><button class="tab" data-page="farm">Agriculture</button></nav>
+<main>
+<section id="weather">
+ <div class="card hero">
+  <div class="row"><span class="muted">BLENDED 24-HOUR RAINFALL</span><span id="signal" class="pill">Waiting</span></div>
+  <div class="row" style="align-items:end;margin-top:12px"><div><div class="big" id="rain">-- <span style="font-size:18px">mm</span></div><div class="muted">Expected precipitation</div></div><div style="font-size:34px">🌦️</div></div>
+  <div class="grid" style="margin-top:17px"><div class="metric"><span class="muted">Rain probability</span><b id="prob">--</b></div><div class="metric"><span class="muted">Model agreement</span><b id="agreement">--</b></div><div class="metric"><span class="muted">Temperature range</span><b id="temp">--</b></div><div class="metric"><span class="muted">Maximum wind</span><b id="wind">--</b></div></div>
+ </div>
+ <div class="card"><div class="section">Seven-day rainfall outlook <span class="muted">· mm/day</span></div><div id="days" class="muted">Forecast will appear here.</div></div>
+ <div class="card"><div class="section">Weather interpretation</div><p id="interpret" class="note">Connect to the forecast feeds to view the latest assessment.</p></div>
+</section>
+<section id="models" class="hidden">
+ <div class="card"><div class="section">Independent model comparison</div><p class="note">The two forecast sources are retrieved separately. Their 24-hour precipitation totals are compared before blending.</p></div>
+ <div class="card"><div class="row"><b>🇪🇺 ECMWF IFS</b><span id="eStatus" class="status">Pending</span></div><div class="big" id="eRain">--</div><div class="muted">Rainfall in next 24 hours</div><div class="bar" style="margin-top:12px"><div id="eBar" class="fill" style="width:0%"></div></div><p class="muted">Rain probability: <b id="eProb">--</b></p></div>
+ <div class="card"><div class="row"><b>🇺🇸 NOAA GFS</b><span id="gStatus" class="status">Pending</span></div><div class="big" id="gRain">--</div><div class="muted">Rainfall in next 24 hours</div><div class="bar" style="margin-top:12px"><div id="gBar" class="fill" style="width:0%;background:#66d6a3"></div></div><p class="muted">Rain probability: <b id="gProb">--</b></p></div>
+ <div class="card"><b>How the blend works</b><p class="note">Baseline rainfall = (ECMWF + GFS) ÷ 2. If only one feed responds, it is shown separately and the app labels the reduced data coverage. The blend is not a calibrated probability forecast.</p></div>
+</section>
+<section id="farm" class="hidden">
+ <div class="card"><div style="font-size:27px">🌱</div><div class="section">Agricultural weather advisory</div><p class="note">Guidance based on forecast rainfall and reference evapotranspiration where available.</p></div>
+ <div class="card"><div class="section">Planting and field conditions</div><b id="plant">Awaiting forecast</b><p id="farmNote" class="note">Forecast-based guidance will appear here.</p></div>
+ <div class="card"><div class="section">Water management</div><p id="water" class="note">Irrigation guidance will appear when forecast data is available.</p></div>
+ <div class="card warning"><b>Farmer reminder</b><p class="note">Forecast rainfall does not guarantee soil moisture. Check field conditions, crop stage, soil type and actual rainfall before deciding when to plant or irrigate.</p></div>
+</section>
+<div id="error" class="card error hidden" role="alert"></div>
+</main>
+<div class="footer">RainFusion Zambia · Version 1.0<br>Weather data: Open-Meteo · ECMWF IFS and NOAA GFS<br>Forecast guidance is not an official severe-weather warning.</div>
+<script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
+</body></html>
