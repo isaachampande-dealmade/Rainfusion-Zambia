@@ -13,7 +13,23 @@ function endpoint(provider,lat,lon){
 async function getModel(provider,lat,lon){const r=await fetch(endpoint(provider,lat,lon),{cache:"no-store"});if(!r.ok)throw Error(`${provider.toUpperCase()} request failed (${r.status})`);const d=await r.json();if(d.error)throw Error(d.reason||"Forecast unavailable");if(!d.hourly||!d.daily)throw Error("Incomplete forecast response");return d}
 function next24(d){const now=Date.now(),indices=d.hourly.time.map((t,i)=>({t:new Date(t).getTime(),i})).filter(x=>x.t>=now-3600000&&x.t<now+86400000).map(x=>x.i);const sum=k=>indices.reduce((s,i)=>s+(Number(d.hourly[k]?.[i])||0),0);const vals=k=>indices.map(i=>d.hourly[k]?.[i]).filter(Number.isFinite);const p=vals("precipitation_probability"),t=vals("temperature_2m"),w=vals("wind_speed_10m");return {rain:sum("precipitation"),prob:p.length?Math.max(...p):null,temp:t.length?[Math.min(...t),Math.max(...t)]:null,wind:w.length?Math.max(...w):null}}
 function makeDays(a,b){return a.daily.time.map((date,i)=>{const x=a.daily.precipitation_sum[i],y=b.daily.precipitation_sum[i];const p=[a.daily.precipitation_probability_max?.[i],b.daily.precipitation_probability_max?.[i]].filter(Number.isFinite);return {date,rain:Number.isFinite(x)&&Number.isFinite(y)?(x+y)/2:Number.isFinite(x)?x:Number.isFinite(y)?y:0,prob:p.length?p.reduce((s,v)=>s+v,0)/p.length:null}})}
-function advice(days){const total=days.slice(0,3).reduce((s,d)=>s+d.rain,0);if(total>=20)return ["Rainfall opportunity indicated","Rain is forecast in the next three days. Check soil moisture before irrigation and inspect drainage, especially in low-lying fields."];if(total>=5)return ["Some rainfall is indicated","Rain may add some soil moisture but may not meet crop needs. Check soil moisture and plan irrigation based on crop stage."];return ["Dry conditions indicated","Little rain is forecast over the next three days. Review irrigation needs, crop growth stage and available water."]}
+  
+function interpretation(mm){
+  if(mm<0.1)
+    return "Little or no measurable rainfall is indicated.";
+
+  if(mm<5)
+    return "Light rainfall is indicated.";
+
+  if(mm<20)
+    return "Moderate rainfall is indicated.";
+
+  if(mm<50)
+    return "Substantial rainfall is indicated. Monitor drainage and possible waterlogging.";
+
+  return "Heavy rainfall is indicated. Check drainage and follow official local warnings.";
+}
+
 function renderDays(days){const max=Math.max(5,...days.map(d=>d.rain));$("days").innerHTML=days.map((d,i)=>{const day=i===0?"Today":new Date(d.date+"T12:00:00").toLocaleDateString("en",{weekday:"short"});return `<div class="day"><span>${day}</span><div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,d.rain/max*100))}%"></div></div><span class="muted">${d.prob===null?"":Math.round(d.prob)+"% chance"}</span></div><b style="text-align:right">${fmt(d.rain)}</b></div>`}).join("")}
 function interpretation(mm){if(mm<.1)return "Little or no measurable rainfall is indicated in the next 24 hours. Continue monitoring later updates.";if(mm<5)return "Light rainfall is indicated. It may provide limited surface moisture; check field conditions before changing irrigation.";if(mm<20)return "Moderate rainfall is indicated. Consider crop stage and soil moisture when planning irrigation.";if(mm<50)return "Substantial rainfall is indicated. Monitor drainage, field access and possible waterlogging.";return "Heavy rainfall is indicated. Check drainage and flood-prone areas and follow official local warnings."}
 async function load(){const [lat,lon]=locations[place.value];$("refresh").disabled=true;$("refresh").textContent="Loading…";$("error").classList.add("hidden");$("updated").textContent="Retrieving ECMWF and GFS separately…";
