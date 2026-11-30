@@ -29,9 +29,21 @@ function interpretation(mm){
 
   return "Heavy rainfall is indicated. Check drainage and follow official local warnings.";
 }
+function advice(days){
+ const total=days.slice(0,3).reduce((s,d)=>s+d.rain,0);
 
+ if(total>=20)
+  return ["Rainfall opportunity indicated",
+  "Rain is forecast in the next three days. Check soil moisture and inspect drainage."];
+
+ if(total>=5)
+  return ["Some rainfall is indicated",
+  "Rain may add soil moisture but may not meet crop needs. Check soil moisture and plan irrigation."];
+
+ return ["Dry conditions indicated",
+ "Little rain is forecast. Review irrigation needs and crop growth stage."];
+          }
 function renderDays(days){const max=Math.max(5,...days.map(d=>d.rain));$("days").innerHTML=days.map((d,i)=>{const day=i===0?"Today":new Date(d.date+"T12:00:00").toLocaleDateString("en",{weekday:"short"});return `<div class="day"><span>${day}</span><div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,d.rain/max*100))}%"></div></div><span class="muted">${d.prob===null?"":Math.round(d.prob)+"% chance"}</span></div><b style="text-align:right">${fmt(d.rain)}</b></div>`}).join("")}
-function interpretation(mm){if(mm<.1)return "Little or no measurable rainfall is indicated in the next 24 hours. Continue monitoring later updates.";if(mm<5)return "Light rainfall is indicated. It may provide limited surface moisture; check field conditions before changing irrigation.";if(mm<20)return "Moderate rainfall is indicated. Consider crop stage and soil moisture when planning irrigation.";if(mm<50)return "Substantial rainfall is indicated. Monitor drainage, field access and possible waterlogging.";return "Heavy rainfall is indicated. Check drainage and flood-prone areas and follow official local warnings."}
 async function load(){const [lat,lon]=locations[place.value];$("refresh").disabled=true;$("refresh").textContent="Loading…";$("error").classList.add("hidden");$("updated").textContent="Retrieving ECMWF and GFS separately…";
  const results=await Promise.allSettled([getModel("ecmwf",lat,lon),getModel("gfs",lat,lon)]);
  try{const e=results[0].status==="fulfilled"?results[0].value:null,g=results[1].status==="fulfilled"?results[1].value:null;if(!e&&!g)throw Error("Neither model feed is available. Check internet access and retry.");
