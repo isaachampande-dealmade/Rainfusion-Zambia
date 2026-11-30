@@ -1,5 +1,24 @@
 const locations={
-"Lusaka":[-15.4167,28.2833],"Chakanza":[-16.173671,27.977073],"Chikankata":[-16.05,27.8],"Mazabuka":[-15.856,27.748],"Choma":[-16.808,26.987],"Livingstone":[-17.842,25.854],"Monze":[-16.283,27.483],"Kabwe":[-14.446,28.446],"Ndola":[-12.958,28.636],"Kitwe":[-12.802,28.214],"Chipata":[-13.6333,32.65],"Kasama":[-10.2129,31.1808],"Mansa":[-11.1998,28.8943],"Solwezi":[-12.1833,26.4],"Mongu":[-15.25,23.15],"Sesheke":[-17.4759,24.2968],"Mpika":[-11.8343,31.4529],"Petauke":[-14.2426,31.3253],"Siavonga":[-16.5382,28.7085]};
+"Lusaka":[-15.4167,28.2833],
+"Chakanza":[-16.173671,27.977073],
+"Chikankata":[-16.05,27.8],
+"Mazabuka":[-15.856,27.748],
+"Choma":[-16.808,26.987],
+"Livingstone":[-17.842,25.854],
+"Monze":[-16.283,27.483],
+"Kabwe":[-14.446,28.446],
+"Ndola":[-12.958,28.636],
+"Kitwe":[-12.802,28.214],
+"Chipata":[-13.6333,32.65],
+"Kasama":[-10.2129,31.1808],
+"Mansa":[-11.1998,28.8943],
+"Solwezi":[-12.1833,26.4],
+"Mongu":[-15.25,23.15],
+"Sesheke":[-17.4759,24.2968],
+"Mpika":[-11.8343,31.4529],
+"Petauke":[-14.2426,31.3253],
+"Siavonga":[-16.5382,28.7085]
+};
 const $=id=>document.getElementById(id), fmt=n=>Number.isFinite(n)?(n<10?n.toFixed(1):Math.round(n)):"--";
 const place=$("place");Object.keys(locations).forEach(name=>{let o=document.createElement("option");o.value=name;o.textContent=name;place.append(o)});
 place.value="Chikankata";
