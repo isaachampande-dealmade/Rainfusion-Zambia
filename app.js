@@ -41,7 +41,7 @@ const locations={
 const $=id=>document.getElementById(id), fmt=n=>Number.isFinite(n)?(n<10?n.toFixed(1):Math.round(n)):"--";
 const place=$("place");Object.keys(locations).forEach(name=>{let o=document.createElement("option");o.value=name;o.textContent=name;place.append(o)});
 place.value="Chikankata";
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));["weather","models","farm"].forEach(p=>$(p).classList.toggle("hidden",p!==btn.dataset.page));}));
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));["weather","models","farm","alerts"].forEach(p=>$(p).classList.toggle("hidden",p!==btn.dataset.page));}));
 function endpoint(provider,lat,lon){
  const params=new URLSearchParams({latitude:lat,longitude:lon,hourly:"precipitation,precipitation_probability,temperature_2m,wind_speed_10m",daily:"precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,et0_fao_evapotranspiration",forecast_days:7,timezone:"Africa/Lusaka"});
  if(provider==="ecmwf")params.set("models","ecmwf_ifs025");
