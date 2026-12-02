@@ -17,7 +17,26 @@ const locations={
 "Sesheke":[-17.4759,24.2968],
 "Mpika":[-11.8343,31.4529],
 "Petauke":[-14.2426,31.3253],
-"Siavonga":[-16.5382,28.7085]
+"Siavonga":[-16.5382,28.7085],
+"Chililabombwe":[-12.3667,27.8229],"Mufulira":[-12.5498,28.2400],
+"Luanshya":[-13.1367,28.4166],"Chingola":[-12.52897,27.88382],
+"Kalulushi":[-12.8415,28.0948],"Kitwe South":[-12.85,28.2],
+"Kapiri Mposhi":[-13.9659,28.6809],"Mkushi":[-13.6202,29.3939],
+"Serenje":[-13.2325,30.2352],"Mumbwa":[-14.9783,27.0619],
+"Petauke":[-14.2426,31.3253],"Lundazi":[-12.2929,33.1782],
+"Katete":[-14.0596,32.0500],"Nyimba":[-14.5566,30.8149],
+"Chinsali":[-10.5414,32.0816],"Isoka":[-10.1606,32.6335],
+"Mbala":[-8.8402,31.3659],"Mpulungu":[-8.7623,31.1141],
+"Samfya":[-11.3649,29.5565],"Kawambwa":[-9.7915,29.0791],
+"Nchelenge":[-9.3451,28.7340],"Mwinilunga":[-11.7358,24.4293],
+"Zambezi":[-13.5432,23.1047],"Kasempa":[-13.4584,25.8338],
+"Kaoma":[-14.7833,24.8],"Kalabo":[-14.97,22.68],
+"Senanga":[-16.1167,23.2667],"Mongu East":[-15.25,23.15],
+"Sesheke":[-17.4759,24.2968],"Kazungula":[-17.7833,25.25],
+"Namwala":[-15.75,26.45],"Itezhi-Tezhi":[-15.75,26.0],
+"Kalomo":[-17.0333,26.4833],"Pemba":[-16.5167,27.2167],
+"Sinazongwe":[-17.25,27.45],"Chirundu":[-16.0333,28.85],
+"Luangwa":[-15.6167,30.4167]," Rufunsa":[-14.9,29.5]
 };
 const $=id=>document.getElementById(id), fmt=n=>Number.isFinite(n)?(n<10?n.toFixed(1):Math.round(n)):"--";
 const place=$("place");Object.keys(locations).forEach(name=>{let o=document.createElement("option");o.value=name;o.textContent=name;place.append(o)});

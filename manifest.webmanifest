@@ -1,11 +1,11 @@
 {
-  "name": "RainFusion Zambia",
-  "short_name": "RainFusion",
+  "name": "RainFusion Zambia 3.0",
+  "short_name": "RainFusion 3",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#081827",
   "theme_color": "#102b46",
-  "description": "Combined ECMWF and NOAA GFS weather forecasts for Zambia.",
+  "description": "Zambia weather intelligence, blended ECMWF and NOAA GFS forecasts, crop guidance and advisory alerts.",
   "icons": [
     {
       "src": "icon-192.png",

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b46"><meta name="description" content="RainFusion Zambia combines ECMWF and NOAA GFS forecasts for agriculture and everyday weather.">
+<meta name="theme-color" content="#102b46"><meta name="application-name" content="RainFusion Zambia 3.0"><meta name="description" content="RainFusion Zambia combines ECMWF and NOAA GFS forecasts for agriculture and everyday weather.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <title>RainFusion Zambia</title>
 <style>
@@ -22,7 +22,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}select,b
  <select id="place"></select>
  <div class="row" style="margin-top:12px"><span id="updated" class="muted">Ready to retrieve forecasts</span><button id="refresh" class="btn">↻ Refresh</button></div>
 </div>
-<nav class="tabs"><button class="tab active" data-page="weather">Weather</button><button class="tab" data-page="models">Models</button><button class="tab" data-page="farm">Agriculture</button></nav>
+<nav class="tabs"><button class="tab active" data-page="weather">Weather</button><button class="tab" data-page="models">Models</button><button class="tab" data-page="farm">Agriculture</button><button class="tab" data-page="alerts">Alerts</button></nav>
 <main>
 <section id="weather">
  <div class="card hero">
@@ -41,13 +41,19 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}select,b
 </section>
 <section id="farm" class="hidden">
  <div class="card"><div style="font-size:27px">🌱</div><div class="section">Agricultural weather advisory</div><p class="note">Guidance based on forecast rainfall and reference evapotranspiration where available.</p></div>
+ <div class="card"><div class="section">Your crop</div><label for="crop">SELECT CROP</label><select id="crop"><option>Maize</option><option>Soybeans</option><option>Groundnuts</option><option>Cassava</option><option>Rice</option><option>Sorghum</option><option>Millet</option><option>Common beans</option><option>Cotton</option><option>Wheat</option><option>Sunflower</option><option>Sweet potatoes</option><option>Vegetables</option></select><p id="cropAdvice" class="note">Choose a crop for more relevant weather guidance.</p></div>
  <div class="card"><div class="section">Planting and field conditions</div><b id="plant">Awaiting forecast</b><p id="farmNote" class="note">Forecast-based guidance will appear here.</p></div>
  <div class="card"><div class="section">Water management</div><p id="water" class="note">Irrigation guidance will appear when forecast data is available.</p></div>
  <div class="card warning"><b>Farmer reminder</b><p class="note">Forecast rainfall does not guarantee soil moisture. Check field conditions, crop stage, soil type and actual rainfall before deciding when to plant or irrigate.</p></div>
 </section>
-<div id="error" class="card error hidden" role="alert"></div>
+<section id="alerts" class="hidden">
+ <div class="card"><div class="section">Weather alerts for your location</div><p class="note">RainFusion checks the live forecast for rainfall signals. Keep official Zambia Meteorological Department alerts as your source for emergency instructions.</p><div id="alertFeed" class="note">No alerts yet. Refresh the forecast to check conditions.</div><button class="btn" id="enableNotify">Enable browser notifications</button><p class="muted" id="notifyStatus">Notifications are optional and require your permission.</p></div>
+ <div class="card"><div class="section">Alert preferences</div><label for="rainThreshold">Rainfall alert threshold (mm / 24 hours)</label><select id="rainThreshold"><option value="5">5 mm – rain likely to affect field work</option><option value="20" selected>20 mm – substantial rainfall</option><option value="40">40 mm – heavy rainfall signal</option></select><p class="note">Alerts are advisory and are not official warnings.</p><button class="btn" id="smsShare">Prepare SMS update</button><p class="muted">SMS sending is not automatic in this browser build. This button opens your phone's messaging app so you can send the forecast yourself.</p></div>
+ <div class="card"><div class="section">Language</div><label for="language">APP LANGUAGE</label><select id="language"><option value="en">English</option><option value="bem">Bemba (basic interface)</option><option value="nya">Nyanja (basic interface)</option><option value="ton">Tonga (basic interface)</option><option value="loz">Lozi (basic interface)</option><option value="kqn">Kaonde (basic interface)</option><option value="lun">Lunda (basic interface)</option><option value="luv">Luvale (basic interface)</option></select><p class="muted" id="languageNote">English is the complete interface language. Local-language labels are introductory and should be reviewed by fluent speakers.</p></div>
+ </section>
+ <div id="error" class="card error hidden" role="alert"></div>
 </main>
-<div class="footer">RainFusion Zambia · Version 1.0<br>Weather data: Open-Meteo · ECMWF IFS and NOAA GFS<br>Forecast guidance is not an official severe-weather warning.</div>
-<script src="app.js"></script>
+<div class="footer">RainFusion Zambia · Version 3.0<br>Weather data: Open-Meteo · ECMWF IFS and NOAA GFS<br>Forecast guidance is not an official severe-weather warning.</div>
+<script src="app.js"></script><script src="v3.js"></script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
 </body></html>
