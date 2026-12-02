@@ -1,29 +1,22 @@
 {
-  "name": "RainFusion Zambia 3.0",
-  "short_name": "RainFusion 3",
+  "name": "RainFusion Zambia 4.0",
+  "short_name": "RainFusion",
+  "description": "National weather, crop intelligence and seven-day rainfall forecast map for Zambia",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#081827",
-  "theme_color": "#102b46",
-  "description": "Zambia weather intelligence, blended ECMWF and NOAA GFS forecasts, crop guidance and advisory alerts.",
+  "background_color": "#061522",
+  "theme_color": "#071b2b",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
