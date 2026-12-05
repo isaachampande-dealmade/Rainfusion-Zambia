@@ -129,4 +129,31 @@ input.btn{font-size:12px}.field input:focus,.field select:focus{outline:2px soli
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 let deferredInstall;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installBtn").classList.remove("hidden")});document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById("installBtn").classList.add("hidden")});
 </script>
+ 
+<section id="satellite-weather" style="padding:20px;background:#071b32;color:white;border-radius:12px;margin:15px 0;">
+  <h2>🌍 RainFusion Zambia – Live Satellite Weather</h2>
+  <p>Monitoring cloud development across Zambia and Southern Africa.</p>
+
+  <div style="background:#102c48;padding:10px;border-radius:8px;">
+    <strong>METEOSAT SATELLITE IMAGERY</strong>
+    <p style="font-size:13px;">Satellite imagery – Africa</p>
+    <img
+      src="https://eumetview.eumetsat.int/static-images/latestImages/EUMETSAT_MSG_RGB-naturalcolor-westernAfrica.jpg"
+      alt="Meteosat satellite image of Africa"
+      style="width:100%;border-radius:8px;min-height:180px;object-fit:contain;background:#000;"
+      onerror="this.alt='Satellite image temporarily unavailable';"
+    >
+  </div>
+
+  <p id="satellite-time" style="font-size:12px;color:#b8d5ed;"></p>
+  <button onclick="document.querySelector('#satellite-weather img').src='https://eumetview.eumetsat.int/static-images/latestImages/EUMETSAT_MSG_RGB-naturalcolor-westernAfrica.jpg?refresh='+Date.now()"
+    style="padding:12px;background:#16a6d8;color:white;border:0;border-radius:7px;">
+    Refresh satellite image
+  </button>
+</section>
+
+<script>
+document.getElementById("satellite-time").textContent =
+  "Last checked: " + new Date().toLocaleString();
+</script>
 </body></html>
