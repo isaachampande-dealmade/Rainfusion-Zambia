@@ -11,11 +11,47 @@
  const color=mm=>mm>=20?'#a50026':mm>=10?'#f46d43':mm>=5?'#fdae61':mm>=1?'#74add1':'#d9eef7';
  function setStatus(s){status.textContent=s;}
  function initMap(){
-  if(!window.L){setStatus('Map library could not load. Check your internet connection and refresh.');return false;}
-  map=L.map('rainMap',{zoomControl:true,scrollWheelZoom:false}).setView([-13.5,27.8],5);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:10,attribution:'© OpenStreetMap contributors'}).addTo(map);
-  map.fitBounds([[bounds.south,bounds.west],[bounds.north,bounds.east]]);return true;
- }
+  function initMap(){
+  if(!window.L){
+    setStatus('Map library could not load. Check your internet connection and refresh.');
+    return false;
+  }
+
+  map=L.map('rainMap',{
+    zoomControl:true,
+    scrollWheelZoom:false
+  }).setView([-13.5,27.8],5);
+
+  const street=L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+      maxZoom:18,
+      attribution:'© OpenStreetMap contributors'
+    }
+  );
+
+  const satellite=L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {
+      maxZoom:18,
+      attribution:'Tiles © Esri, Maxar, Earthstar Geographics'
+    }
+  );
+
+  satellite.addTo(map);
+
+  L.control.layers({
+    'Satellite View':satellite,
+    'Street Map':street
+  }).addTo(map);
+
+  map.fitBounds([
+    [bounds.south,bounds.west],
+    [bounds.north,bounds.east]
+  ]);
+
+  return true;
+}
  function clearMapLayers(){forecastLayers.forEach(l=>map.removeLayer(l));forecastLayers=[];if(radarLayer){map.removeLayer(radarLayer);radarLayer=null;}}
  function urlFor(which){
   const p=new URLSearchParams({latitude:points.map(x=>x.lat.toFixed(3)).join(','),longitude:points.map(x=>x.lon.toFixed(3)).join(','),hourly:'precipitation',forecast_days:'7',timezone:'Africa/Lusaka',models:which==='ecmwf'?'ecmwf_ifs025':'gfs_seamless'});
