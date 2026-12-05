@@ -11,7 +11,6 @@
  const color=mm=>mm>=20?'#a50026':mm>=10?'#f46d43':mm>=5?'#fdae61':mm>=1?'#74add1':'#d9eef7';
  function setStatus(s){status.textContent=s;}
  function initMap(){
-  function initMap(){
   if(!window.L){
     setStatus('Map library could not load. Check your internet connection and refresh.');
     return false;
