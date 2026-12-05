@@ -1,4 +1,3 @@
-
 * {
   box-sizing: border-box;
 }
@@ -57,4 +56,59 @@ footer {
   text-align: center;
   padding: 20px;
   color: #526779;
+}
+/* RainFusion Zambia enhanced design */
+
+body {
+    background: #061522 !important;
+    color: #ffffff !important;
+}
+
+.app {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.topbar {
+    background: #0b2940 !important;
+    border-bottom: 1px solid #164766;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.brand {
+    color: #00d4ff;
+    font-weight: bold;
+}
+
+.location-panel {
+    background: #102d43;
+    padding: 18px;
+    border-radius: 14px;
+    margin: 15px 0;
+}
+
+.tabs {
+    background: #0b2940;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.card {
+    background: #102d43 !important;
+    border: 1px solid #194966;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.metric {
+    background: #16415b;
+    padding: 14px;
+    border-radius: 12px;
+    margin: 5px;
+}
+
+button {
+    border-radius: 10px;
+    font-weight: bold;
 }
