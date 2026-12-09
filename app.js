@@ -27,17 +27,25 @@ function endpoint(provider,lat,lon){
 }
 async function getModel(provider,lat,lon){
  const url=endpoint(provider,lat,lon);
- let response=await fetch(url,{cache:"no-store"});
  let data=null;
- if(response.ok){
-  data=await response.json();
-  if(data.error)data=null;
+ try{
+  const response=await fetch(url,{cache:"no-store"});
+  if(response.ok){
+   data=await response.json();
+   if(data.error)data=null;
+  }
+ }catch(error){
+  // Network/CORS interruptions also trigger the automatic fallback below.
  }
  if(!data||!data.hourly||!data.daily){
-  // Retry with Open-Meteo automatic best-match if the named model is unavailable.
   const fallback=new URL(url);
   fallback.searchParams.delete("models");
-  response=await fetch(fallback.toString(),{cache:"no-store"});
+  let response;
+  try{
+   response=await fetch(fallback.toString(),{cache:"no-store"});
+  }catch(error){
+   throw new Error(`${provider.toUpperCase()} and Best Match feeds could not be reached. Check connection or retry.`);
+  }
   if(!response.ok)throw new Error(`${provider.toUpperCase()} and Best Match requests failed (${response.status})`);
   data=await response.json();
   if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||"Forecast unavailable or incomplete");
