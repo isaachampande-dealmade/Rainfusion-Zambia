@@ -38,10 +38,11 @@
   (n<10?n.toFixed(1):Math.round(n)):'—';
 
  const color=mm=>
-  mm>=20?'#a50026':
-  mm>=10?'#f46d43':
-  mm>=5?'#fdae61':
-  mm>=1?'#74add1':'#d9eef7';
+  mm>=20?'#7f0000':
+  mm>=10?'#d73027':
+  mm>=5?'#fc8d59':
+  mm>=1?'#fee08b':
+  mm>=0.1?'#91cf60':'#d9eef7';
 
  function setStatus(s){
   if(status)status.textContent=s;
@@ -153,7 +154,7 @@
 
   points.forEach((pt,i)=>{
    const val=valueAt(i);
-   if(!Number.isFinite(val))return;
+   if(!Number.isFinite(val)||val<0.1)return;
 
    const c=color(val);
 
@@ -163,9 +164,9 @@
     weight:0,
     opacity:0,
     fillColor:c,
-    fillOpacity:val<1?.16:Math.min(.76,.22+val/34)
+    fillOpacity:Math.min(.88,.38+val/32)
    }).bindTooltip(
-    `<b>${fmt(val)} mm</b> · ${LABEL[model]}`
+    `<b>${fmt(val)} mm/h</b> · ${LABEL[model]}`
    );
 
    circle.addTo(map);
