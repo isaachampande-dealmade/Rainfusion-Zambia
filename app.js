@@ -22,15 +22,27 @@ document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>
 }));
 function endpoint(provider,lat,lon){
  const p=new URLSearchParams({latitude:lat,longitude:lon,hourly:"precipitation,precipitation_probability,temperature_2m,wind_speed_10m",daily:"precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,et0_fao_evapotranspiration",forecast_days:"7",timezone:"Africa/Lusaka"});
- p.set("models",provider==="ecmwf"?"ecmwf_ifs025":"gfs_seamless");
+ p.set("models",provider==="ecmwf"?"ecmwf_ifs025":"ncep_gfs_seamless");
  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
 }
 async function getModel(provider,lat,lon){
- const response=await fetch(endpoint(provider,lat,lon),{cache:"no-store"});
- if(!response.ok)throw new Error(`${provider.toUpperCase()} request failed (${response.status})`);
- const data=await response.json();
- if(data.error)throw new Error(data.reason||"Forecast unavailable");
- if(!data.hourly||!data.daily)throw new Error("Incomplete forecast response");
+ const url=endpoint(provider,lat,lon);
+ let response=await fetch(url,{cache:"no-store"});
+ let data=null;
+ if(response.ok){
+  data=await response.json();
+  if(data.error)data=null;
+ }
+ if(!data||!data.hourly||!data.daily){
+  // Retry with Open-Meteo automatic best-match if the named model is unavailable.
+  const fallback=new URL(url);
+  fallback.searchParams.delete("models");
+  response=await fetch(fallback.toString(),{cache:"no-store"});
+  if(!response.ok)throw new Error(`${provider.toUpperCase()} and Best Match requests failed (${response.status})`);
+  data=await response.json();
+  if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||"Forecast unavailable or incomplete");
+  data._rainfusionFallback=true;
+ }
  return data;
 }
 function next24(data){
@@ -84,7 +96,7 @@ function renderDays(days){
  }).join("");
 }
 function setModel(prefix,summary,available){
- $(prefix+"Status").textContent=available?"Available":"Unavailable";
+ $(prefix+"Status").textContent=available?(summary?.fallback?"Available · Best Match backup":"Available"):"Unavailable";
  $(prefix+"Rain").textContent=summary?fmt(summary.rain)+" mm":"Unavailable";
  $(prefix+"Prob").textContent=summary?.prob==null?"N/A":Math.round(summary.prob)+"%";
  $(prefix+"Bar").style.width=summary?Math.min(100,summary.rain/50*100)+"%":"0%";
@@ -118,10 +130,11 @@ async function load(){
   const temps=[ev?.temp,gv?.temp].filter(Boolean),winds=[ev?.wind,gv?.wind].filter(Number.isFinite);
   $("temp").textContent=temps.length?`${fmt(Math.min(...temps.map(t=>t[0])))}°–${fmt(Math.max(...temps.map(t=>t[1])))}°`:"N/A";
   $("wind").textContent=winds.length?fmt(Math.max(...winds)):"N/A";
-  setModel("e",ev,!!e);setModel("g",gv,!!g);
+  setModel("e",ev?{...ev,fallback:!!(e&&e._rainfusionFallback)}:null,!!e);setModel("g",gv?{...gv,fallback:!!(g&&g._rainfusionFallback)}:null,!!g);
   const days=blendedDays(e||g,g||e);renderDays(days);renderFarm(days,e,g);
   renderHourly(e||g,next24(e||g));
-  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${e&&g?"2 models": "1 model only"}`;
+  const backupUsed=!!(e&&e._rainfusionFallback)||!!(g&&g._rainfusionFallback);
+  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${backupUsed?"Best Match backup used":e&&g?"2 models":"1 model only"}`;
  }catch(err){
   $("error").textContent=err.message+" No sample values are substituted for missing live forecasts.";
   $("error").classList.add("show");$("updated").textContent="Forecast unavailable";
