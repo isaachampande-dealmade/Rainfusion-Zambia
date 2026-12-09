@@ -105,5 +105,20 @@
   playing=true;$('radarPlay').textContent='Ⅱ Pause';
   timer=setInterval(()=>{let n=Number(slider.value)+1;if(n>Number(slider.max))n=0;slider.value=String(n);day.value=String(Math.floor(n/24));draw();},900);
  });
+ function resizeMap(){
+  if(!map||!mapNode.offsetWidth||!mapNode.offsetHeight)return;
+  map.invalidateSize({pan:false});
+  map.fitBounds([[bounds.south,bounds.west],[bounds.north,bounds.east]],{padding:[8,8]});
+ }
+ document.querySelectorAll('.tab').forEach(button=>{
+  button.addEventListener('click',()=>{
+   if(button.dataset.page==='radar'){
+    setTimeout(resizeMap,80);
+    setTimeout(resizeMap,350);
+    setTimeout(resizeMap,900);
+   }
+  });
+ });
+ window.addEventListener('resize',()=>setTimeout(resizeMap,100));
  if(init())load();
 })();
