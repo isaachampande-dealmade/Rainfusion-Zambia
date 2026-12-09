@@ -147,6 +147,33 @@
    vals.reduce((a,b)=>a+b,0)/vals.length:null;
  }
 
+ function updateRainAlert(){
+  const box=$('rainAlert');
+  if(!box)return;
+  let peak=0,peakPoint=null;
+  points.forEach((pt,i)=>{
+   const v=valueAt(i);
+   if(Number.isFinite(v)&&v>peak){peak=v;peakPoint=pt;}
+  });
+  const when=times[hour]?new Date(times[hour]).toLocaleString('en-ZM',{
+   weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false
+  }):'selected forecast hour';
+  const area=peakPoint?'near '+peakPoint.lat.toFixed(1)+'°, '+peakPoint.lon.toFixed(1)+'°':'';
+  if(peak>=20){
+   box.style.background='#5b1010';box.style.borderColor='#ef4444';
+   box.textContent='VERY INTENSE RAINFALL SIGNAL: up to '+fmt(peak)+' mm/h '+area+' · '+when+'. Take precautions and follow official local alerts.';
+  }else if(peak>=10){
+   box.style.background='#6b2b16';box.style.borderColor='#fb923c';
+   box.textContent='HEAVY RAINFALL SIGNAL: up to '+fmt(peak)+' mm/h '+area+' · '+when+'. Watch for local flooding and follow official local alerts.';
+  }else if(peak>=5){
+   box.style.background='#594515';box.style.borderColor='#facc15';
+   box.textContent='MODERATE RAINFALL SIGNAL: peak '+fmt(peak)+' mm/h '+area+' · '+when+'. Check the forecast as conditions change.';
+  }else{
+   box.style.background='#123b32';box.style.borderColor='#4ade80';
+   box.textContent='No heavy-rainfall signal in the selected hour. This does not rule out local showers or changing conditions.';
+  }
+ }
+
  function drawForecast(){
   if(!map||!times.length)return;
 
@@ -190,6 +217,7 @@
   hourSlider.value=hour;
 
   daySelect.selectedIndex=Math.min(6,Math.floor(hour/24));
+  updateRainAlert();
  }
 
  async function loadForecast(){
