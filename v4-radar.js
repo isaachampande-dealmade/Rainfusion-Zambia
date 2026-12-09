@@ -23,7 +23,7 @@
   const lat=pts.map(p=>p.lat.toFixed(3)).join(',');
   const lon=pts.map(p=>p.lon.toFixed(3)).join(',');
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
-   '&hourly=precipitation,cloud_cover&forecast_days=7&timezone=UTC&models='+modelName;
+   '&hourly=precipitation,cloud_cover&forecast_days=7&timezone=Africa%2FLusaka&models='+modelName+'&_rf='+Date.now();
   const res=await fetch(url);
   if(!res.ok)throw new Error('Forecast request failed: '+res.status);
   const json=await res.json(),arr=Array.isArray(json)?json:[json];
