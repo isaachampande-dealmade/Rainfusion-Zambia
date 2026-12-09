@@ -58,7 +58,7 @@
    if(!Number.isFinite(mm))return;
    const marker=L.circleMarker([p.lat,p.lon],{
     radius:13,stroke:true,weight:1,color:'#17394b',opacity:.8,
-    fillColor:color(mm),fillOpacity:mm<0.2?.24:.78
+    fillColor:color(mm),fillOpacity:mm<0.2 ? 0.24 : 0.78
    }).addTo(map);
    marker.bindPopup('<b>Rainfall forecast</b><br>'+p.lat.toFixed(2)+'°, '+p.lon.toFixed(2)+'°<br><b>'+fmt(mm)+' mm</b> in this hour');
    markers.push(marker);
