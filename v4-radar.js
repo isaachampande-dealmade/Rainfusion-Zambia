@@ -28,7 +28,8 @@
  };
 
  let map=null,layers=[],frames={},times=[];
- let hour=0,model='blend',playing=false,timer=null;
+ let hour=0,model='icon',playing=false,timer=null;
+ const modelSelect=$('radarModel');if(modelSelect)modelSelect.value='icon';
 
  const daySelect=$('radarDay');
  const hourSlider=$('radarHour');
@@ -98,17 +99,17 @@
  }
 
  async function fetchModel(which){
+  const cacheKey='rfz-map-'+which;
+  try{
+   const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+   if(cached&&Date.now()-cached.savedAt<30*60*1000)return cached.data;
+  }catch{}
   const res=await fetch(apiUrl(which),{cache:'no-store'});
-
-  if(!res.ok)
-   throw new Error(LABEL[which]+' forecast request failed.');
-
+  if(!res.ok)throw new Error(LABEL[which]+' forecast request failed (HTTP '+res.status+').');
   const json=await res.json();
   const arr=Array.isArray(json)?json:[json];
-
-  if(arr.length!==points.length||!arr[0]?.hourly?.time)
-   throw new Error(LABEL[which]+' returned incomplete data.');
-
+  if(arr.length!==points.length||!arr[0]?.hourly?.time)throw new Error(LABEL[which]+' returned incomplete data.');
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),data:arr}));}catch{}
   return arr;
  }
 
