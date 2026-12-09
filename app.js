@@ -46,9 +46,9 @@ async function getModel(provider,lat,lon){
   }catch(error){
    throw new Error(`${provider.toUpperCase()} and Best Match feeds could not be reached. Check connection or retry.`);
   }
-  if(!response.ok)throw new Error(`${provider.toUpperCase()} and Best Match requests failed (${response.status})`);
+  if(!response.ok){ const detail=(await response.text()).slice(0,220); throw new Error(`${provider.toUpperCase()} + Best Match HTTP ${response.status}: ${detail}`); }
   data=await response.json();
-  if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||"Forecast unavailable or incomplete");
+  if(data.error||!data.hourly||!data.daily)throw new Error(`${provider.toUpperCase()} Best Match: ${data.reason||"forecast response missing hourly/daily data"}`);
   data._rainfusionFallback=true;
  }
  return data;
@@ -125,7 +125,7 @@ async function load(){
  const results=await Promise.allSettled([getModel("ecmwf",...coords),getModel("gfs",...coords)]);
  try{
   const e=results[0].status==="fulfilled"?results[0].value:null,g=results[1].status==="fulfilled"?results[1].value:null;
-  if(!e&&!g)throw new Error("Neither forecast feed is available. Check your internet connection and try again.");
+  if(!e&&!g){ const why=results.map((r,i)=>`${i===0?"ECMWF":"GFS"}: ${r.status==="rejected"?(r.reason?.message||String(r.reason)):"no usable data"}`).join(" | "); throw new Error(`Forecast feeds unavailable — ${why}`); }
   const ev=e?next24(e):null,gv=g?next24(g):null;
   const mm=ev&&gv?(ev.rain+gv.rain)/2:ev?ev.rain:gv.rain;
   const probs=[ev?.prob,gv?.prob].filter(Number.isFinite),prob=probs.length?probs.reduce((a,b)=>a+b,0)/probs.length:null;
