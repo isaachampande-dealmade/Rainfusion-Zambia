@@ -25,33 +25,21 @@ function endpoint(provider,lat,lon){
  p.set("models",provider==="ecmwf"?"ecmwf_ifs025":"ncep_gfs_seamless");
  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
 }
+let dashboardRequest=null;
 async function getModel(provider,lat,lon){
- const url=endpoint(provider,lat,lon);
- let data=null;
- try{
-  const response=await fetch(url,{cache:"no-store"});
-  if(response.ok){
-   data=await response.json();
-   if(data.error)data=null;
-  }
- }catch(error){
-  // Network/CORS interruptions also trigger the automatic fallback below.
- }
- if(!data||!data.hourly||!data.daily){
-  const fallback=new URL(url);
-  fallback.searchParams.delete("models");
-  let response;
-  try{
-   response=await fetch(fallback.toString(),{cache:"no-store"});
-  }catch(error){
-   throw new Error(`${provider.toUpperCase()} and Best Match feeds could not be reached. Check connection or retry.`);
-  }
-  if(!response.ok){ const detail=(await response.text()).slice(0,220); throw new Error(`${provider.toUpperCase()} + Best Match HTTP ${response.status}: ${detail}`); }
-  data=await response.json();
-  if(data.error||!data.hourly||!data.daily)throw new Error(`${provider.toUpperCase()} Best Match: ${data.reason||"forecast response missing hourly/daily data"}`);
-  data._rainfusionFallback=true;
- }
- return data;
+ if(dashboardRequest)return dashboardRequest;
+ dashboardRequest=(async()=>{
+  const key='rfz-dashboard-'+lat.toFixed(2)+'-'+lon.toFixed(2);
+  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Date.now()-cached.savedAt<30*60*1000)return cached.data;}catch{}
+  const p=new URLSearchParams({latitude:lat,longitude:lon,hourly:'precipitation,precipitation_probability,temperature_2m,wind_speed_10m',daily:'precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,et0_fao_evapotranspiration',forecast_days:'7',timezone:'Africa/Lusaka'});
+  const response=await fetch('https://api.open-meteo.com/v1/forecast?'+p.toString(),{cache:'no-store'});
+  if(!response.ok)throw new Error('Forecast service HTTP '+response.status+'. '+(response.status===429?'The daily API limit has been reached.':'Please retry later.'));
+  const data=await response.json();
+  if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||'Forecast response incomplete');
+  try{localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),data}));}catch{}
+  data._rainfusionFallback=true;return data;
+ })();
+ try{return await dashboardRequest;}finally{dashboardRequest=null;}
 }
 function next24(data){
  const now=Date.now(),indices=data.hourly.time.map((time,i)=>({time:new Date(time).getTime(),i})).filter(x=>x.time>=now-3600000&&x.time<now+86400000).map(x=>x.i);
@@ -138,11 +126,10 @@ async function load(){
   const temps=[ev?.temp,gv?.temp].filter(Boolean),winds=[ev?.wind,gv?.wind].filter(Number.isFinite);
   $("temp").textContent=temps.length?`${fmt(Math.min(...temps.map(t=>t[0])))}°–${fmt(Math.max(...temps.map(t=>t[1])))}°`:"N/A";
   $("wind").textContent=winds.length?fmt(Math.max(...winds)):"N/A";
-  setModel("e",ev?{...ev,fallback:!!(e&&e._rainfusionFallback)}:null,!!e);setModel("g",gv?{...gv,fallback:!!(g&&g._rainfusionFallback)}:null,!!g);
-  const days=blendedDays(e||g,g||e);renderDays(days);renderFarm(days,e,g);
+  setModel("e",ev?{...ev,fallback:true}:null,!!e);setModel("g",null,false);
+  const days=blendedDays(e||g,e||g);renderDays(days);renderFarm(days,e||g,null);
   renderHourly(e||g,next24(e||g));
-  const backupUsed=!!(e&&e._rainfusionFallback)||!!(g&&g._rainfusionFallback);
-  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${backupUsed?"Best Match backup used":e&&g?"2 models":"1 model only"}`;
+  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · Open-Meteo Best Match · cached 30 min`;
  }catch(err){
   $("error").textContent=err.message+" No sample values are substituted for missing live forecasts.";
   $("error").classList.add("show");$("updated").textContent="Forecast unavailable";
@@ -163,7 +150,7 @@ $("locate").addEventListener("click",()=>{
   $("error").classList.add("show");$("locate").disabled=false;$("locate").textContent="◎ Locate";
  },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
 });
-load();
+// Initial load is triggered once after dashboard enhancements are registered.
 
 
 // RainFusion Zambia 3.0: national search, crop guidance, language labels and alert preferences.
