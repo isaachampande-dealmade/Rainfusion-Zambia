@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b2b">
-<meta name="description" content="RainFusion Zambia — weather intelligence and practical farming guidance powered by DWD ICON, ECMWF and NOAA GFS forecasts.">
+<meta name="description" content="RainFusion Zambia — weather intelligence and practical farming guidance powered by ECMWF and NOAA GFS forecasts.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -23,20 +23,20 @@ input.btn{font-size:12px}.field input:focus,.field select:focus{outline:2px soli
 #provincePlaces .farm-tile{cursor:pointer}#provincePlaces .farm-tile:hover{border-color:var(--cyan)}
 @media(max-width:720px){.tabs{overflow-x:auto}.tab{min-width:92px;flex:none}.location-controls{flex-wrap:wrap}.location-controls select,.location-controls input{flex:1 1 42%}}
 
-#rainMap{height: min(66vh,620px);min-height:390px;border-radius:14px;border:1px solid #35566b;overflow:hidden;background:#dce8ec;margin-top:14px;z-index:1}.radar-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:15px}.radar-timeline{padding:14px;background:#08243a;border:1px solid #24465a;border-radius:14px;margin-top:12px}.radar-timeline strong{font-size:12px;text-align:right}.radar-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0;font-size:10px;color:var(--muted)}.radar-legend b{color:var(--text);margin-right:5px}.radar-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.radar-controls select{min-width:0}@media(max-width:600px){#rainMap{height:58vh;min-height:390px}.radar-controls{grid-template-columns:1fr 1fr}.radar-controls button{grid-column:1/-1}}
+#rainMap{height:440px;border-radius:14px;border:1px solid #35566b;overflow:hidden;background:#dce8ec;margin-top:14px;z-index:1}.radar-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin-top:15px}.radar-timeline{padding:14px;background:#08243a;border:1px solid #24465a;border-radius:14px;margin-top:12px}.radar-timeline strong{font-size:12px;text-align:right}.radar-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0;font-size:10px;color:var(--muted)}.radar-legend b{color:var(--text);margin-right:5px}.radar-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}.radar-controls select{min-width:0}@media(max-width:600px){#rainMap{height:390px}.radar-controls{grid-template-columns:1fr 1fr}.radar-controls button{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
  <div class="brand"><div class="logo">🌧️</div><div><div class="brand-name">RAINFUSION</div><div class="brand-sub">Zambia Weather Intelligence</div></div></div>
- <div class="top-actions"><span class="chip">ICON + ECMWF + GFS · 7-DAY</span><select id="language" aria-label="Language" class="btn" style="padding:8px;max-width:130px"><option value="en">English</option><option value="bem">Bemba</option><option value="nya">Nyanja</option><option value="ton">Tonga</option><option value="loz">Lozi</option></select><button id="installBtn" class="icon-btn hidden" aria-label="Install RainFusion" title="Install app">＋</button></div>
+ <div class="top-actions"><span class="chip">ECMWF + NOAA GFS · NATIONAL</span><select id="language" aria-label="Language" class="btn" style="padding:8px;max-width:130px"><option value="en">English</option><option value="bem">Bemba</option><option value="nya">Nyanja</option><option value="ton">Tonga</option><option value="loz">Lozi</option></select><button id="installBtn" class="icon-btn hidden" aria-label="Install RainFusion" title="Install app">＋</button></div>
 </header>
 <section class="location-panel">
  <div class="field"><label for="place">FORECAST LOCATION · ZAMBIA</label><div class="location-controls"><select id="place" aria-label="Choose forecast location"></select><input id="placeSearch" class="btn" style="min-width:150px" placeholder="Search any district / town" aria-label="Search any district or town"><button id="searchPlace" class="btn" type="button">Search</button><button id="locate" class="btn" type="button" title="Use device location">◎ Locate</button></div></div>
  <div><div id="updated" class="updated" aria-live="polite">Ready to retrieve forecasts</div><div style="text-align:right;margin-top:8px"><button id="refresh" class="btn primary" type="button">↻ Refresh</button></div></div>
 </section>
-<nav class="tabs" aria-label="Main navigation"><button class="tab active" data-page="weather">Weather</button><button class="tab" data-page="models">Model comparison</button><button class="tab" data-page="farm">Farm advice</button><button class="tab" data-page="crops">Crops & calendar</button><button class="tab" data-page="alerts">Alerts</button><button class="tab" data-page="national">National view</button><button class="tab" data-page="radar">Rain map</button></nav>
+<nav class="tabs" aria-label="Main navigation"><button class="tab active" data-page="weather">Weather</button><button class="tab" data-page="models">Model comparison</button><button class="tab" data-page="farm">Farm advice</button><button class="tab" data-page="crops">Crops & calendar</button><button class="tab" data-page="alerts">Alerts</button><button class="tab" data-page="national">National view</button><button class="tab" data-page="radar">7-day radar</button></nav>
 <main>
 <section id="weather" class="page active">
  <div class="card hero">
@@ -108,24 +108,20 @@ input.btn{font-size:12px}.field input:focus,.field select:focus{outline:2px soli
 
 
 <section id="radar" class="page">
- <div class="card"><div class="between"><div><h2 class="section-title">Interactive rainfall forecast map</h2><p class="section-sub">Explore rainfall across Zambia, hour by hour, up to seven days ahead.</p></div><span class="status-pill">7-DAY FORECAST</span></div>
-  <div class="radar-controls" style="grid-template-columns:1fr 1fr auto">
-   <div class="field"><label for="radarDay">FORECAST DAY</label><select id="radarDay" class="btn" style="width:100%"></select></div>
-   <div class="field"><label for="radarModel">WEATHER MODEL</label><select id="radarModel" class="btn" style="width:100%"><option value="blend" selected>Multi-model blend</option><option value="icon">DWD ICON</option><option value="ecmwf">ECMWF IFS</option><option value="gfs">NOAA GFS</option></select></div>
-   <button id="radarLoad" class="btn primary" type="button">↻ Update map</button>
-  </div>
-  <div id="rainMap" role="img" aria-label="Interactive street map of Zambia with seven-day rainfall forecast overlay"></div>
-  <div class="radar-timeline"><div class="between"><button id="radarPlay" class="btn" type="button">▶ Play forecast</button><strong id="radarHourLabel">Loading forecast timeline…</strong></div><input id="radarHour" type="range" min="0" max="167" value="0" step="1" aria-label="Forecast hour" style="width:100%;margin-top:12px"><div class="between section-sub"><span>Now</span><span>7 days ahead</span></div></div>
-  <div id="rainLegend" class="radar-legend"><b>Rainfall per hour</b><span><i style="background:#d9eef7"></i> 0–1 mm</span><span><i style="background:#74add1"></i> 1–5 mm</span><span><i style="background:#fdae61"></i> 5–10 mm</span><span><i style="background:#f46d43"></i> 10–20 mm</span><span><i style="background:#a50026"></i> 20+ mm</span></div>
-  <p id="radarStatus" class="section-sub" aria-live="polite">Preparing Zambia rainfall forecast…</p>
+ <div class="card"><div class="between"><div><h2 class="section-title">Zambia live radar & 7-day rainfall outlook</h2><p class="section-sub">Switch between recent observed radar scans and hourly forecast maps</p></div><span class="status-pill">RADAR + FORECAST</span></div>
+  <div class="radar-controls" style="grid-template-columns:1fr 1fr auto"><div class="field"><label for="radarMode">MAP TYPE</label><select id="radarMode" class="btn" style="width:100%"><option value="forecast" selected>7-day rainfall forecast</option><option value="observed">Observed radar · recent scans</option></select></div><div class="field" id="forecastControls"><label for="radarDay">FORECAST DAY</label><select id="radarDay" class="btn" style="width:100%"></select></div><div class="field"><label for="radarModel">WEATHER MODEL</label><select id="radarModel" class="btn" style="width:100%"><option value="blend">ECMWF + GFS blend</option><option value="ecmwf">ECMWF IFS</option><option value="gfs">NOAA GFS</option></select></div><button id="radarLoad" class="btn primary" type="button">↻ Update map</button></div>
+  <div id="rainMap" role="img" aria-label="Interactive Zambia observed radar and seven-day rainfall forecast map"></div>
+  <div class="radar-timeline"><div class="between"><button id="radarPlay" class="btn" type="button">▶ Play</button><strong id="radarHourLabel">Loading map timeline…</strong></div><input id="radarHour" type="range" min="0" max="167" value="0" step="1" aria-label="Radar scan or forecast hour" style="width:100%;margin-top:12px"><div class="between section-sub"><span>Earliest available</span><span>Latest scan / 7 days ahead</span></div></div>
+  <div id="rainLegend" class="radar-legend"><b>Forecast rainfall per hour (mm)</b><span><i style="background:#d9eef7"></i> 0–1</span><span><i style="background:#74add1"></i> 1–5</span><span><i style="background:#fdae61"></i> 5–10</span><span><i style="background:#f46d43"></i> 10–20</span><span><i style="background:#a50026"></i> 20+</span></div>
+  <p id="radarStatus" class="section-sub" aria-live="polite">Preparing radar and forecast map…</p>
  </div>
- <div class="card"><h2 class="section-title">Understanding this map</h2><p class="section-sub"><b>This is a forecast map, not a live satellite image.</b> Coloured areas represent forecast hourly rainfall from numerical weather models. Select ICON, ECMWF or GFS to compare models, or use the multi-model blend. Forecast confidence generally decreases toward days 5–7. A forecast is guidance, not an official severe-weather warning.</p><p class="section-sub" style="margin-top:10px">Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Street map: © OpenStreetMap contributors.</p></div>
+ <div class="card"><h2 class="section-title">Important: radar versus prediction</h2><p class="section-sub"><b>Observed radar:</b> recent radar images only, refreshed by the provider. Radar coverage over Zambia may be limited; a blank area does not mean it is not raining. <b>7-day rainfall forecast:</b> numerical model guidance from ECMWF IFS and NOAA GFS, shown as forecast grid samples rather than radar pixels. Forecast confidence generally decreases toward days 5–7. Use local observations and official Zambia Meteorological Department warnings for safety decisions.</p><p class="section-sub" style="margin-top:10px">Radar tiles: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Forecast data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Map: © OpenStreetMap contributors.</p></div>
 </section>
 
 <div id="error" class="card error" role="alert"></div>
 </main>
 <aside id="analyticsConsent" hidden aria-label="Optional visitor analytics"><strong>Help improve RainFusion Zambia</strong><p>Allow optional, privacy-conscious website statistics (such as pages viewed, general region, device type and referral source). This does not reveal your name or exact identity.</p><div class="actions"><button id="analyticsAccept" class="btn primary" type="button">Allow analytics</button><button id="analyticsDecline" class="btn" type="button">No thanks</button></div></aside>
-<footer class="footer">RainFusion Zambia · Version 4.3 · Interactive 7-Day Rainfall Forecast + Visitor Analytics<br>Weather data: Open-Meteo / DWD ICON / ECMWF IFS / NOAA GFS<br>Forecast guidance is not an official severe-weather warning.<br><span id="analyticsStatus">Visitor analytics setup status loading…</span></footer>
+<footer class="footer">RainFusion Zambia · Version 4.2 · Live Radar + 7-Day Forecast + Visitor Analytics<br>Weather data: RainViewer (observed radar where available) · Open-Meteo / ECMWF IFS / NOAA GFS<br>Forecast guidance is not an official severe-weather warning.<br><span id="analyticsStatus">Visitor analytics setup status loading…</span></footer>
 </div>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -133,6 +129,61 @@ input.btn{font-size:12px}.field input:focus,.field select:focus{outline:2px soli
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 let deferredInstall;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;document.getElementById("installBtn").classList.remove("hidden")});document.getElementById("installBtn").addEventListener("click",async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;document.getElementById("installBtn").classList.add("hidden")});
+</script>
+ 
+<section id="satellite-weather" style="padding:20px;background:#071b32;color:white;border-radius:12px;margin:15px 0;">
+  <h2>🌍 RainFusion Zambia – Live Satellite Weather</h2>
+  <p>Near-real-time cloud monitoring across Zambia and Southern Africa using EUMETSAT Meteosat-12 imagery.</p>
+
+  <div style="background:#102c48;padding:10px;border-radius:8px;">
+    <strong>METEOSAT-12 · AFRICA LIVE SATELLITE VIEW</strong>
+    <p style="font-size:13px;color:#c5d9e8;">
+      EUMETSAT imagery updates approximately every 10 minutes. Images are processed with an approximately 30-minute delay.
+      Daytime imagery is true colour; night-time imagery switches to infrared.
+    </p>
+    <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:220px;background:#000;border-radius:8px;overflow:hidden;">
+      <iframe
+        id="meteosat-stream"
+        src="https://www.youtube-nocookie.com/embed/U3jRSL3y8Vc?autoplay=0&mute=1&playsinline=1&rel=0"
+        title="EUMETSAT Meteosat-12 live satellite imagery over Africa"
+        style="position:absolute;inset:0;width:100%;height:100%;border:0;"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <p id="satellite-time" style="font-size:12px;color:#b8d5ed;">Satellite stream panel loaded.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button id="satellite-refresh" type="button"
+      style="padding:12px;background:#16a6d8;color:white;border:0;border-radius:7px;">
+      Reload satellite stream
+    </button>
+    <a href="https://www.youtube.com/watch?v=U3jRSL3y8Vc" target="_blank" rel="noopener"
+      style="display:inline-block;padding:12px;background:#173e5d;color:white;border-radius:7px;text-decoration:none;">
+      Open stream directly ↗
+    </a>
+  </div>
+  <p style="font-size:11px;color:#9bb4c5;margin-top:12px;">
+    Source: EUMETSAT official Meteosat-12 Earth view – Africa. If the embedded player does not load, open the stream directly.
+  </p>
+</section>
+
+<script>
+(function () {
+  const frame = document.getElementById("meteosat-stream");
+  const stamp = document.getElementById("satellite-time");
+  const button = document.getElementById("satellite-refresh");
+  if (stamp) stamp.textContent = "Panel loaded: " + new Date().toLocaleString();
+  if (button && frame) {
+    button.addEventListener("click", function () {
+      frame.src = "https://www.youtube-nocookie.com/embed/U3jRSL3y8Vc?autoplay=0&mute=1&playsinline=1&rel=0";
+      if (stamp) stamp.textContent = "Stream player reloaded: " + new Date().toLocaleString();
+    });
+  }
+})();
 </script>
  
 </body></html>
