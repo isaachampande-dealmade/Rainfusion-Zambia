@@ -11,6 +11,9 @@ on:
       - 'v4-radar.js'
       - 'style.css'
       - 'manifest.webmanifest'
+      - 'icon.svg'
+      - 'icon-192.png'
+      - 'icon-512.png'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -40,6 +43,13 @@ jobs:
       - name: Install app dependencies
         run: npm install
 
+      - name: Render branded app icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert -background none icon.svg -resize 192x192 icon-192.png
+          convert -background none icon.svg -resize 512x512 icon-512.png
+
       - name: Prepare web assets
         run: bash stage-android-web.sh
 
@@ -48,6 +58,23 @@ jobs:
 
       - name: Copy RainFusion web app into Android project
         run: npx cap sync android
+
+      - name: Apply RainFusion launcher icon
+        run: |
+          for dir in android/app/src/main/res/mipmap-*; do
+            [ -d "$dir" ] || continue
+            case "$dir" in
+              *-mdpi) size=48 ;;
+              *-hdpi) size=72 ;;
+              *-xhdpi) size=96 ;;
+              *-xxhdpi) size=144 ;;
+              *-xxxhdpi) size=192 ;;
+              *) continue ;;
+            esac
+            convert icon-512.png -resize ${size}x${size} "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
+          done
 
       - name: Build debug APK
         working-directory: android
