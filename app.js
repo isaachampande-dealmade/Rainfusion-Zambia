@@ -139,7 +139,7 @@ async function load(){
   $("wind").textContent=winds.length?fmt(Math.max(...winds)):"N/A";
   setModel("e",ev,!!e);setModel("g",gv,!!g);
   const days=e&&g?blendedDays(e,g):(e||g).daily.time.map((date,i)=>({date,rain:Number((e||g).daily.precipitation_sum[i])||0,prob:(e||g).daily.precipitation_probability_max?.[i]??null}));
-  renderDays(days);renderFarm(days,e,g);
+  window.rfzLatestDays=days;renderDays(days);renderFarm(days,e,g);updateCropForecast(days);
   renderHourly(e||g,next24(e||g));
   const coverage=e&&g?"ECMWF IFS 0.25° + NOAA GFS":"Single model only · "+(e?"ECMWF IFS":"NOAA GFS");
   $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${coverage} · cached 30 min`;
@@ -218,8 +218,25 @@ function renderCrops(){
  const select=$("cropSelect");if(!select)return;
  Object.keys(cropData).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;select.append(o)});
  const update=()=>{const d=cropData[select.value];$("cropWindow").textContent=d.window;$("cropWeather").textContent=d.watch;$("cropChecklist").textContent=d.check;$("cropCalendar").textContent=d.calendar;};
- select.addEventListener("change",update);update();
+ select.addEventListener("change",()=>{update();updateCropForecast(window.rfzLatestDays||[])});update();
  const calendar=$("calendarTable");calendar.innerHTML=Object.entries(cropData).map(([n,d])=>`<div class="day-row" style="grid-template-columns:110px 1fr"><b>${n}</b><span>${d.calendar}</span></div>`).join("");
+}
+function updateCropForecast(days){
+ const select=$("cropSelect"),title=$("cropForecastTitle"),detail=$("cropForecastDetail");
+ if(!select||!title||!detail||!days?.length)return;
+ const crop=select.value,three=days.slice(0,3).reduce((sum,d)=>sum+(Number(d.rain)||0),0);
+ const seven=days.reduce((sum,d)=>sum+(Number(d.rain)||0),0);
+ const rice=crop==="Rice",vegetables=crop==="Vegetables",cassava=crop==="Cassava"||crop==="Sweet potato";
+ let status,action;
+ if(three>=50){status="High rainfall signal for "+crop;action="Inspect drainage and avoid field work on saturated soil. For rice, verify bunds and water control; for vegetables and root crops, protect beds and ridges from waterlogging.";}
+ else if(three>=20){status="Useful rainfall may be available for "+crop;action="Check soil moisture before irrigation or field work. Delay operations where soil is saturated; monitor disease pressure in dense crops.";}
+ else if(three>=5){status="Limited rainfall signal for "+crop;action="Rain may add some moisture, but check the root zone. Plan supplementary irrigation where available, especially for vegetables and crops at flowering or establishment.";}
+ else{status="Dry spell signal for "+crop;action="Do not rely on forecast rain for planting. Check soil moisture and crop stage; prioritise available water for establishment, flowering and pod/grain filling.";}
+ if(rice&&three>=20)action="Check field water depth, bunds and drainage; avoid uncontrolled overflow and follow the local scheme water schedule.";
+ if(cassava&&three<5)action="For new cuttings or vines, ensure the planting zone is moist. Established crops may tolerate short dry spells better, but monitor young plants.";
+ if(vegetables&&three<20)action="Review irrigation frequently, preferably early or late in the day, and check moisture around the active roots.";
+ title.textContent=status;
+ detail.textContent="Forecast for "+place.value+": about "+fmt(three)+" mm over 3 days and "+fmt(seven)+" mm over 7 days. "+action+" This is model guidance, not a field measurement.";
 }
 function renderNational(){
  const sel=$("provinceSelect");if(!sel)return;
