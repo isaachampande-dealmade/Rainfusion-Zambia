@@ -139,7 +139,7 @@ async function load(){
   $("wind").textContent=winds.length?fmt(Math.max(...winds)):"N/A";
   setModel("e",ev,!!e);setModel("g",gv,!!g);
   const days=e&&g?blendedDays(e,g):(e||g).daily.time.map((date,i)=>({date,rain:Number((e||g).daily.precipitation_sum[i])||0,prob:(e||g).daily.precipitation_probability_max?.[i]??null}));
-  window.rfzLatestDays=days;renderDays(days);renderFarm(days,e,g);updateCropForecast(days);
+  window.rfzLatestDays=days;renderDays(days);renderFarm(days,e,g);updateCropForecast(days);updateDrySpellRisk(days);
   renderHourly(e||g,next24(e||g));
   const coverage=e&&g?"ECMWF IFS 0.25° + NOAA GFS":"Single model only · "+(e?"ECMWF IFS":"NOAA GFS");
   $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${coverage} · cached 30 min`;
@@ -220,6 +220,15 @@ function renderCrops(){
  const update=()=>{const d=cropData[select.value];$("cropWindow").textContent=d.window;$("cropWeather").textContent=d.watch;$("cropChecklist").textContent=d.check;$("cropCalendar").textContent=d.calendar;};
  select.addEventListener("change",()=>{update();updateCropForecast(window.rfzLatestDays||[])});update();
  const calendar=$("calendarTable");calendar.innerHTML=Object.entries(cropData).map(([n,d])=>`<div class="day-row" style="grid-template-columns:110px 1fr"><b>${n}</b><span>${d.calendar}</span></div>`).join("");
+}
+function updateDrySpellRisk(days){
+ const title=$("drySpellTitle"),detail=$("drySpellDetail");
+ if(!title||!detail||!days?.length)return;
+ const next3=days.slice(0,3).reduce((s,d)=>s+(Number(d.rain)||0),0);
+ const next7=days.reduce((s,d)=>s+(Number(d.rain)||0),0);
+ if(next3<2){title.textContent="Strong short-term dry-spell signal";detail.textContent="Only about "+fmt(next3)+" mm is forecast over 3 days ("+fmt(next7)+" mm over 7 days). Check soil moisture and crop stage, and plan available irrigation for young crops and sensitive growth stages.";}
+ else if(next3<5){title.textContent="Some dry-spell risk";detail.textContent="About "+fmt(next3)+" mm is forecast over 3 days. Rainfall may be insufficient for crop water needs. Monitor soil moisture and avoid relying on forecast rain alone for planting.";}
+ else{title.textContent="No strong 3-day dry-spell signal";detail.textContent="About "+fmt(next3)+" mm is forecast over 3 days. Continue monitoring rainfall distribution, soil moisture and field conditions; totals do not guarantee useful rain at your farm.";}
 }
 function updateCropForecast(days){
  const select=$("cropSelect"),title=$("cropForecastTitle"),detail=$("cropForecastDetail");
