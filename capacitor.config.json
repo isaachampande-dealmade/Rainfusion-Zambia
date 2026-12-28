@@ -1,0 +1,9 @@
+{
+  "appId": "com.rainfusion.zambia",
+  "appName": "RainFusion Zambia",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
