@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="26" fill="#102b46"/><path d="M34 70a22 22 0 0 1 3-44 30 30 0 0 1 57 8 19 19 0 0 1 1 37H34" fill="none" stroke="#dff8ff" stroke-width="9" stroke-linecap="round"/><path d="m47 82-8 18m31-18-8 18m31-18-8 18" stroke="#55c5d5" stroke-width="9" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#063b82"/><stop offset="1" stop-color="#071b35"/></linearGradient>
+ <linearGradient id="field" x2="0" y2="1"><stop stop-color="#8bdc39"/><stop offset="1" stop-color="#176b2d"/></linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9edcff"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fff8b0"/><stop offset=".7" stop-color="#ffcf32"/><stop offset="1" stop-color="#ff9d16"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8"/></filter>
+</defs>
+<rect width="512" height="512" rx="108" fill="url(#sky)"/>
+<circle cx="372" cy="142" r="77" fill="#ffc52b" opacity=".28" filter="url(#glow)"/>
+<circle cx="372" cy="142" r="62" fill="url(#sun)"/>
+<g fill="#fff1a0" opacity=".9"><path d="M372 42v-22M372 242v-22M272 142h-22M494 142h-22M301 71l-16-16M459 213l-16-16M443 71l16-16M301 213l-16 16" stroke="#ffd24a" stroke-width="12" stroke-linecap="round"/></g>
+<path d="M64 242c-34 0-48-23-43-51 5-26 27-43 55-41 10-55 58-85 105-65 22-50 92-57 128-18 19 20 23 42 21 62 38-2 67 23 67 58 0 33-25 55-62 55H64z" fill="#55b9f5" opacity=".35"/>
+<path d="M64 232c-34 0-48-23-43-51 5-26 27-43 55-41 10-55 58-85 105-65 22-50 92-57 128-18 19 20 23 42 21 62 38-2 67 23 67 58 0 33-25 55-62 55H64z" fill="url(#cloud)" stroke="#e8f8ff" stroke-width="8"/>
+<g fill="#19c9ff" stroke="#d7faff" stroke-width="5"><path d="M153 270c0-18 25-49 25-49s25 31 25 49a25 25 0 1 1-50 0z"/><path d="M236 291c0-23 29-58 29-58s29 35 29 58a29 29 0 1 1-58 0z"/><path d="M326 270c0-18 25-49 25-49s25 31 25 49a25 25 0 1 1-50 0z"/></g>
+<path d="M0 390c84-37 156-31 246-10 85 20 167 14 266-25v157H0z" fill="#143f27"/>
+<path d="M0 414c96-42 175-33 258-12 89 23 160 12 254-28v138H0z" fill="url(#field)"/>
+<g stroke="#b5ed52" stroke-width="10" stroke-linecap="round" fill="none"><path d="M30 512q30-78 62-98m-18 98q17-72 48-92m42 92q20-82 51-105m-20 105q22-70 51-91m47 91q20-80 50-104m-20 104q25-73 55-94m45 94q20-74 50-92m-20 92q25-70 55-88"/></g>
+<path d="M395 282l27-21 30 8 24 23-7 26-21 13-8 28-29 12-25-18-25-4-16-22 12-25 22-7z" fill="#54d34b" stroke="#e7ffcf" stroke-width="7" stroke-linejoin="round"/>
+<path d="M408 343q14-30 33-31m-22 31q4-18 17-24" fill="none" stroke="#0e6b31" stroke-width="8" stroke-linecap="round"/>
+</svg>
