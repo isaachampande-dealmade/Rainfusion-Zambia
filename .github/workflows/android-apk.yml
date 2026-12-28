@@ -40,6 +40,9 @@ jobs:
       - name: Install app dependencies
         run: npm install
 
+      - name: Prepare web assets
+        run: bash stage-android-web.sh
+
       - name: Generate Android project
         run: npx cap add android
 
