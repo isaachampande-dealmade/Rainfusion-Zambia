@@ -25,21 +25,32 @@ function endpoint(provider,lat,lon){
  p.set("models",provider==="ecmwf"?"ecmwf_ifs025":"ncep_gfs_seamless");
  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
 }
-let dashboardRequest=null;
+const dashboardRequests=new Map();
 async function getModel(provider,lat,lon){
- if(dashboardRequest)return dashboardRequest;
- dashboardRequest=(async()=>{
-  const key='rfz-dashboard-'+lat.toFixed(2)+'-'+lon.toFixed(2);
-  try{const cached=JSON.parse(localStorage.getItem(key)||'null');if(cached&&Date.now()-cached.savedAt<30*60*1000)return cached.data;}catch{}
-  const p=new URLSearchParams({latitude:lat,longitude:lon,hourly:'precipitation,precipitation_probability,temperature_2m,wind_speed_10m',daily:'precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,et0_fao_evapotranspiration',forecast_days:'7',timezone:'Africa/Lusaka'});
+ if(dashboardRequests.has(provider))return dashboardRequests.get(provider);
+ const request=(async()=>{
+  const key='rfz-dashboard-'+provider+'-'+lat.toFixed(2)+'-'+lon.toFixed(2);
+  try{
+   const cached=JSON.parse(localStorage.getItem(key)||'null');
+   if(cached&&cached.data&&cached.data.hourly&&cached.data.daily&&Date.now()-cached.savedAt<30*60*1000)return cached.data;
+  }catch{}
+  const p=new URLSearchParams({
+   latitude:lat,longitude:lon,
+   hourly:'precipitation,precipitation_probability,temperature_2m,wind_speed_10m',
+   daily:'precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,et0_fao_evapotranspiration',
+   forecast_days:'7',timezone:'Africa/Lusaka',
+   models:provider==='ecmwf'?'ecmwf_ifs025':'ncep_gfs_seamless'
+  });
   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+p.toString(),{cache:'no-store'});
-  if(!response.ok)throw new Error('Forecast service HTTP '+response.status+'. '+(response.status===429?'The daily API limit has been reached.':'Please retry later.'));
+  if(!response.ok)throw new Error(provider.toUpperCase()+' forecast service HTTP '+response.status+'. '+(response.status===429?'The API rate limit may have been reached.':'Please retry later.'));
   const data=await response.json();
-  if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||'Forecast response incomplete');
+  if(data.error||!data.hourly||!data.daily)throw new Error(data.reason||provider.toUpperCase()+' forecast response incomplete');
+  data._rainfusionModel=provider;
   try{localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),data}));}catch{}
-  data._rainfusionFallback=true;return data;
+  return data;
  })();
- try{return await dashboardRequest;}finally{dashboardRequest=null;}
+ dashboardRequests.set(provider,request);
+ try{return await request;}finally{if(dashboardRequests.get(provider)===request)dashboardRequests.delete(provider);}
 }
 function next24(data){
  const now=Date.now(),indices=data.hourly.time.map((time,i)=>({time:new Date(time).getTime(),i})).filter(x=>x.time>=now-3600000&&x.time<now+86400000).map(x=>x.i);
@@ -92,7 +103,7 @@ function renderDays(days){
  }).join("");
 }
 function setModel(prefix,summary,available){
- $(prefix+"Status").textContent=available?(summary?.fallback?"Available · Best Match backup":"Available"):"Unavailable";
+ $(prefix+"Status").textContent=available?"Available":"Unavailable";
  $(prefix+"Rain").textContent=summary?fmt(summary.rain)+" mm":"Unavailable";
  $(prefix+"Prob").textContent=summary?.prob==null?"N/A":Math.round(summary.prob)+"%";
  $(prefix+"Bar").style.width=summary?Math.min(100,summary.rain/50*100)+"%":"0%";
@@ -126,10 +137,12 @@ async function load(){
   const temps=[ev?.temp,gv?.temp].filter(Boolean),winds=[ev?.wind,gv?.wind].filter(Number.isFinite);
   $("temp").textContent=temps.length?`${fmt(Math.min(...temps.map(t=>t[0])))}°–${fmt(Math.max(...temps.map(t=>t[1])))}°`:"N/A";
   $("wind").textContent=winds.length?fmt(Math.max(...winds)):"N/A";
-  setModel("e",ev?{...ev,fallback:true}:null,!!e);setModel("g",null,false);
-  const days=blendedDays(e||g,e||g);renderDays(days);renderFarm(days,e||g,null);
+  setModel("e",ev,!!e);setModel("g",gv,!!g);
+  const days=e&&g?blendedDays(e,g):(e||g).daily.time.map((date,i)=>({date,rain:Number((e||g).daily.precipitation_sum[i])||0,prob:(e||g).daily.precipitation_probability_max?.[i]??null}));
+  renderDays(days);renderFarm(days,e,g);
   renderHourly(e||g,next24(e||g));
-  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · Open-Meteo Best Match · cached 30 min`;
+  const coverage=e&&g?"ECMWF IFS 0.25° + NOAA GFS":"Single model only · "+(e?"ECMWF IFS":"NOAA GFS");
+  $("updated").textContent=`Updated ${new Date().toLocaleTimeString("en-ZM",{hour:"2-digit",minute:"2-digit"})} · ${coverage} · cached 30 min`;
  }catch(err){
   $("error").textContent=err.message+" No sample values are substituted for missing live forecasts.";
   $("error").classList.add("show");$("updated").textContent="Forecast unavailable";
