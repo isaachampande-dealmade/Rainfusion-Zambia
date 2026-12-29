@@ -151,28 +151,31 @@
  function updateRainAlert(){
   const box=$('rainAlert');
   if(!box)return;
-  let peak=0,peakPoint=null;
-  points.forEach((pt,i)=>{
-   const v=valueAt(i);
-   if(Number.isFinite(v)&&v>peak){peak=v;peakPoint=pt;}
-  });
   const when=times[hour]?new Date(times[hour]).toLocaleString('en-ZM',{
    weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false
   }):'selected forecast hour';
-  const area=peakPoint?'near '+peakPoint.lat.toFixed(1)+'°, '+peakPoint.lon.toFixed(1)+'°':'';
-  if(peak>=20){
-   box.style.background='#5b1010';box.style.borderColor='#ef4444';
-   box.textContent='VERY INTENSE RAINFALL SIGNAL: up to '+fmt(peak)+' mm/h '+area+' · '+when+'. Take precautions and follow official local alerts.';
-  }else if(peak>=10){
-   box.style.background='#6b2b16';box.style.borderColor='#fb923c';
-   box.textContent='HEAVY RAINFALL SIGNAL: up to '+fmt(peak)+' mm/h '+area+' · '+when+'. Watch for local flooding and follow official local alerts.';
-  }else if(peak>=5){
-   box.style.background='#594515';box.style.borderColor='#facc15';
-   box.textContent='MODERATE RAINFALL SIGNAL: peak '+fmt(peak)+' mm/h '+area+' · '+when+'. Check the forecast as conditions change.';
-  }else{
+  const hotspots=points.map(pt=>({lat:pt.lat,lon:pt.lon,mm:valueAt(points.indexOf(pt))}))
+   .filter(p=>Number.isFinite(p.mm)&&p.mm>=5)
+   .sort((a,b)=>b.mm-a.mm);
+  const peak=hotspots[0];
+  if(!peak){
    box.style.background='#123b32';box.style.borderColor='#4ade80';
-   box.textContent='No heavy-rainfall signal in the selected hour. This does not rule out local showers or changing conditions.';
+   box.innerHTML='<strong>GREEN · NO HEAVY-RAINFALL SIGNAL</strong><div style="margin-top:5px">No forecast grid point reaches 5 mm/h for '+when+'. Local showers may still occur; keep checking updated forecasts.</div>';
+   return;
   }
+  const level=peak.mm>=20?'VERY INTENSE':peak.mm>=10?'HEAVY':'MODERATE';
+  const bg=peak.mm>=20?'#5b1010':peak.mm>=10?'#6b2b16':'#594515';
+  const border=peak.mm>=20?'#ef4444':peak.mm>=10?'#fb923c':'#facc15';
+  box.style.background=bg;box.style.borderColor=border;
+  const items=hotspots.slice(0,8).map((p,i)=>{
+   const kind=p.mm>=20?'VERY INTENSE':p.mm>=10?'HEAVY':'MODERATE';
+   const shade=p.mm>=20?'#ef4444':p.mm>=10?'#fb923c':'#facc15';
+   return '<li style="margin:6px 0"><span style="color:'+shade+';font-weight:800">'+kind+'</span> · '+fmt(p.mm)+' mm/h near '+p.lat.toFixed(1)+'°, '+p.lon.toFixed(1)+'°</li>';
+  }).join('');
+  box.innerHTML='<strong>'+level+' RAINFALL SIGNAL · '+hotspots.length+' forecast hotspot(s)</strong>'+
+   '<div style="margin-top:5px">Peak: '+fmt(peak.mm)+' mm/h near '+peak.lat.toFixed(1)+'°, '+peak.lon.toFixed(1)+'° · '+when+'</div>'+
+   '<ul style="margin:8px 0 0;padding-left:19px">'+items+'</ul>'+
+   '<div style="margin-top:8px;font-weight:400">These are approximate forecast-grid locations, not confirmed town observations or official warnings. Take precautions and follow Zambia Meteorological Department and local emergency advice.</div>';
  }
 
  function drawForecast(){
