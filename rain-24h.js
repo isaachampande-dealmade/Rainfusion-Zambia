@@ -80,9 +80,10 @@
     const first=wet.length?new Date(Date.parse(times[wet[0]]+'Z')).toLocaleTimeString('en-ZM',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
     return {name:districts[i][0],province:districts[i][1],rain:total,first,hours:wet.length};
    }).filter(Boolean).sort((a,b)=>b.rain-a.rain);
-   drawRainOnlyMap(rows);\n   const coverage='<div class="section-sub" style="margin-bottom:12px">Forecast checked for all 116 districts · '+rows.length+' districts currently have measurable rain (≥0.1 mm) forecast · only rainy districts are shown on the map and list · highest totals first.</div>';
+   drawRainOnlyMap(rows);
+   const coverage='<div class="section-sub" style="margin-bottom:12px">Forecast checked for all 116 districts · '+rows.length+' districts currently have measurable rain (≥0.1 mm) forecast · only rainy districts are shown on the map and list · highest totals first.</div>';
    if(!rows.length){
-    root.innerHTML=coverage+'<div class="insight">No measurable rainfall (0.1 mm or more) is currently forecast in any district during the next 24 hours.</div>';
+    root.innerHTML=coverage+'<div class="insight">No place is forecast to receive measurable rainfall (at least 0.1 mm) in the next 24 hours. All districts and towns will remain hidden until rainfall is forecast.</div>';
    }else{
     root.innerHTML=coverage+rows.map((r,i)=>'<article class="farm-tile" style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:8px 0"><div><h3 style="margin:0 0 4px">'+(i+1)+'. '+esc(r.name)+' District</h3><p>'+esc(r.province)+' Province · Rain may begin around '+r.first+' CAT · '+r.hours+' wet forecast hour(s)</p></div><strong style="font-size:22px;white-space:nowrap">'+amount(r.rain)+' mm</strong></article>').join('');
    }
