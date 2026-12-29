@@ -1,5 +1,5 @@
 "use strict";
-const CACHE="rainfusion-zambia-v4-9";
+const CACHE="rainfusion-zambia-v4-10";
 const ASSETS=["./","./index.html","./style.css","./app.js","./v4-radar.js","./rain-24h.js","./analytics-config.js","./analytics.js","./manifest.webmanifest","./icon.svg","./icon-192.png","./icon-512.png"];
 
 self.addEventListener("install",event=>
